@@ -116,6 +116,19 @@ function movePacman( game ) {
       game.score += 10;
       game.dotsRemaining--;
     }
+    // Comer Power Pellet.
+    if ( grid[ p.y ][ p.x ] === 4 ) {
+      grid[ p.y ][ p.x ] = 0;
+      game.score += POWER_PELLET_SCORE;
+      game.dotsRemaining--;
+      game.frightenedTimer = FRIGHTENED_DURATION;
+      game.ghostEatScore = GHOST_EAT_BASE;
+      game.ghosts.forEach( ( g ) => {
+        if ( g.active && !g.eaten && !g.pen ) {
+          g.dir = OPPOSITE[ g.dir ];
+        }
+      } );
+    }
     // Si no puede seguir, se detiene en la celda.
     if ( !canMove( grid, p.x, p.y, p.dir, 'pacman' ) ) return;
   }
