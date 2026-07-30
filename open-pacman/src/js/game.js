@@ -172,6 +172,42 @@ function decideGhost( game, g ) {
   g.dir = best;
 }
 
+function exitPen( game, g ) {
+  if ( g.y < 12 ) {
+    g.pen = false;
+    return;
+  }
+
+  if ( aligned( g.x ) && aligned( g.y ) ) {
+    g.x = Math.round( g.x );
+    g.y = Math.round( g.y );
+
+    const doorCols = [ 13, 14 ];
+
+    if ( doorCols.includes( Math.round( g.x ) ) ) {
+      if ( canMove( game.grid, g.x, g.y, 'up', 'ghost', g ) ) {
+        g.dir = 'up';
+        return;
+      }
+    }
+
+    const targetCol = Math.round( g.x ) <= 13 ? 13 : 14;
+    if ( Math.round( g.x ) < targetCol && canMove( game.grid, g.x, g.y, 'right', 'ghost', g ) ) {
+      g.dir = 'right';
+      return;
+    }
+    if ( Math.round( g.x ) > targetCol && canMove( game.grid, g.x, g.y, 'left', 'ghost', g ) ) {
+      g.dir = 'left';
+      return;
+    }
+
+    if ( canMove( game.grid, g.x, g.y, 'up', 'ghost', g ) ) {
+      g.dir = 'up';
+      return;
+    }
+  }
+}
+
 function moveGhost( game, g ) {
   const grid = game.grid;
   const width = grid[ 0 ].length;
