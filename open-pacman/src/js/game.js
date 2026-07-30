@@ -147,6 +147,12 @@ function decideGhost( game, g ) {
       targetX = 2 * aheadX - Math.round( blinky.x );
       targetY = 2 * aheadY - Math.round( blinky.y );
     }
+  } else if ( g.kind === 'shy' ) {
+    const dist = Math.abs( g.x - px ) + Math.abs( g.y - py );
+    if ( dist <= 8 ) {
+      targetX = 0;
+      targetY = 27;
+    }
   }
 
   let best = choices[ 0 ];
