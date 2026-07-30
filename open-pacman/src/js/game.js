@@ -149,6 +149,13 @@ function decideGhost( game, g ) {
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
 
+  // IA asustada: dirección aleatoria
+  if ( g.frightened ) {
+    const idx = Math.floor( Math.random() * choices.length );
+    g.dir = choices[ idx ];
+    return;
+  }
+
   const px = Math.round( p.x );
   const py = Math.round( p.y );
   let targetX = px;
