@@ -12,6 +12,12 @@ const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 
 const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
 const GHOST_SPEED = 0.1;    // 1/10 celda/frame
+const GHOST_FRIGHTENED_SPEED = 0.05;
+const EYES_SPEED = 0.2;
+const POWER_PELLET_SCORE = 50;
+const FRIGHTENED_DURATION = 360; // frames (6 s a 60 fps)
+const FLASH_START = 120;         // frames restantes para empezar a parpadear
+const GHOST_EAT_BASE = 200;
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
 // dots sin destruir el original, y reiniciar.
@@ -21,13 +27,15 @@ function createGame() {
   grid[ PACMAN_START.y ][ PACMAN_START.x ] = 0;
 
   let dots = 0;
-  for ( const row of grid ) for ( const v of row ) if ( v === 2 ) dots++;
+  for ( const row of grid ) for ( const v of row ) if ( v === 2 || v === 4 ) dots++;
 
   return {
     state: 'start',
     score: 0,
     lives: 3,
     dotsRemaining: dots,
+    frightenedTimer: 0,
+    ghostEatScore: GHOST_EAT_BASE,
     grid,
     ghostsReleased: 0,
     releaseTimer: 0,
@@ -47,6 +55,8 @@ function createGame() {
       name: g.name,
       active: i === 0,
       pen: true,
+      frightened: false,
+      eaten: false,
     } ) ),
   };
 }
