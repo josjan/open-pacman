@@ -212,10 +212,14 @@ function moveGhost( game, g ) {
   const grid = game.grid;
   const width = grid[ 0 ].length;
 
+  if ( g.pen ) {
+    exitPen( game, g );
+  }
+
   if ( aligned( g.x ) && aligned( g.y ) ) {
     g.x = Math.round( g.x );
     g.y = Math.round( g.y );
-    decideGhost( game, g );
+    if ( !g.pen ) decideGhost( game, g );
     if ( !canMove( grid, g.x, g.y, g.dir, 'ghost', g ) ) return;
   }
 
