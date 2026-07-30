@@ -180,8 +180,16 @@ function collides( a, b ) {
 }
 
 function update( game ) {
+  // Liberación escalonada de fantasmas
+  game.releaseTimer++;
+  if ( game.releaseTimer >= 90 && game.ghostsReleased < game.ghosts.length - 1 ) {
+    game.ghostsReleased++;
+    game.ghosts[ game.ghostsReleased ].active = true;
+    game.releaseTimer = 0;
+  }
+
   movePacman( game );
-  game.ghosts.forEach( ( g ) => moveGhost( game, g ) );
+  game.ghosts.forEach( ( g ) => { if ( g.active ) moveGhost( game, g ); } );
 
   for ( const g of game.ghosts ) {
     if ( collides( game.pacman, g ) ) {
