@@ -337,14 +337,21 @@ function update( game ) {
   game.ghosts.forEach( ( g ) => { if ( g.active ) moveGhost( game, g ); } );
 
   for ( const g of game.ghosts ) {
+    if ( !g.active || g.eaten ) continue;
     if ( collides( game.pacman, g ) ) {
-      game.lives--;
-      if ( game.lives <= 0 ) {
-        game.state = 'lost';
-        return;
+      if ( g.frightened ) {
+        g.eaten = true;
+        game.score += game.ghostEatScore;
+        game.ghostEatScore *= 2;
+      } else {
+        game.lives--;
+        if ( game.lives <= 0 ) {
+          game.state = 'lost';
+          return;
+        }
+        resetPositions( game );
+        break;
       }
-      resetPositions( game );
-      break;
     }
   }
 
