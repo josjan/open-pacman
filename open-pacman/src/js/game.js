@@ -124,25 +124,44 @@ function decideGhost( game, g ) {
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
 
-  if ( g.kind === 'hunter' ) {
-    const px = Math.round( p.x );
-    const py = Math.round( p.y );
-    let best = choices[ 0 ];
-    let bestDist = Infinity;
-    for ( const dir of choices ) {
-      const d = DIRS[ dir ];
-      const nx = g.x + d.x;
-      const ny = g.y + d.y;
-      const dist = Math.abs( nx - px ) + Math.abs( ny - py );
-      if ( dist < bestDist ) {
-        bestDist = dist;
-        best = dir;
-      }
+  const px = Math.round( p.x );
+  const py = Math.round( p.y );
+  let targetX = px;
+  let targetY = py;
+
+  if ( g.kind === 'ambusher' ) {
+    const d = DIRS[ p.dir ];
+    if ( p.dir === 'up' ) {
+      targetX = px - 4;
+      targetY = py - 4;
+    } else {
+      targetX = px + d.x * 4;
+      targetY = py + d.y * 4;
     }
-    g.dir = best;
-  } else {
-    g.dir = choices[ Math.floor( Math.random() * choices.length ) ];
+  } else if ( g.kind === 'vector' ) {
+    const d = DIRS[ p.dir ];
+    const aheadX = px + d.x * 2;
+    const aheadY = py + d.y * 2;
+    const blinky = game.ghosts.find( ( ghost ) => ghost.kind === 'hunter' );
+    if ( blinky ) {
+      targetX = 2 * aheadX - Math.round( blinky.x );
+      targetY = 2 * aheadY - Math.round( blinky.y );
+    }
   }
+
+  let best = choices[ 0 ];
+  let bestDist = Infinity;
+  for ( const dir of choices ) {
+    const d = DIRS[ dir ];
+    const nx = g.x + d.x;
+    const ny = g.y + d.y;
+    const dist = Math.abs( nx - targetX ) + Math.abs( ny - targetY );
+    if ( dist < bestDist ) {
+      bestDist = dist;
+      best = dir;
+    }
+  }
+  g.dir = best;
 }
 
 function moveGhost( game, g ) {
