@@ -43,6 +43,7 @@ function parseTile( ch ) {
   if ( ch === '#' ) return 1;
   if ( ch === '.' ) return 2;
   if ( ch === '-' ) return 3;
+  if ( ch === 'O' ) return 4; // Power Pellet
   return 0; // espacio = vacio transitable
 }
 
@@ -58,7 +59,15 @@ const GHOST_STARTS = [
   { x: 13, y: 14, kind: 'shy',      name: 'Clyde',  color: '#ffb852' },
 ];
 
+const POWER_PELLET_POSITIONS = [
+  { x: 1, y: 3 },
+  { x: 26, y: 3 },
+  { x: 1, y: 23 },
+  { x: 26, y: 23 },
+];
+
 window.MAZE = MAZE;
 window.TUNNEL_ROW = TUNNEL_ROW;
 window.PACMAN_START = PACMAN_START;
 window.GHOST_STARTS = GHOST_STARTS;
+window.POWER_PELLET_POSITIONS = POWER_PELLET_POSITIONS;
