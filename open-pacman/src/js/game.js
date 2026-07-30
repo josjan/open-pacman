@@ -242,6 +242,35 @@ function moveGhost( game, g ) {
   const grid = game.grid;
   const width = grid[ 0 ].length;
 
+  // Ojos comidos: volar al penal ignorando paredes
+  if ( g.eaten ) {
+    const target = { x: 13, y: 11 };
+    const dx = target.x - g.x;
+    const dy = target.y - g.y;
+    if ( Math.abs( dx ) > 0.01 ) {
+      g.dir = dx > 0 ? 'right' : 'left';
+    } else if ( Math.abs( dy ) > 0.01 ) {
+      g.dir = dy > 0 ? 'down' : 'up';
+    }
+    // Si ya llegó al penal, resetear
+    if ( g.y < 12 && aligned( g.x ) && aligned( g.y ) ) {
+      g.eaten = false;
+      g.frightened = false;
+      g.pen = true;
+      const idx = game.ghosts.indexOf( g );
+      g.x = GHOST_STARTS[ idx ].x;
+      g.y = GHOST_STARTS[ idx ].y;
+      g.dir = 'up';
+      g.speed = GHOST_SPEED;
+      return;
+    }
+    const d = DIRS[ g.dir ];
+    g.x += d.x * EYES_SPEED;
+    g.y += d.y * EYES_SPEED;
+    wrapTunnel( g, width );
+    return;
+  }
+
   if ( g.pen ) {
     exitPen( game, g );
   }
