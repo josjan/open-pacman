@@ -1,13 +1,36 @@
-## PacMan like
+# Pac-Man
 
-Vamos a crear un juego de PacMan como el juego de PacMan original, pero con una interfaz gráfica más moderna y sencilla.
+Juego de Pac-Man hecho con JavaScript vanilla. Sin frameworks, sin bundlers, sin dependencias.
+
+## Cómo ejecutar
+
+Abrir `src/index.html` en cualquier navegador. No se necesita servidor.
+
+## Controles
+
+Flechas del teclado (← → ↑ ↓) para mover a Pac-Man.
 
 ## Tecnologías
 
-- Vanilla JS
-- HTML
-- CSS
+- HTML5 Canvas
+- CSS3
+- JavaScript (Vanilla, ES6+)
 
-# Spec Driven Development
+## Estructura
 
-El proyecto sirve para aprender este enfoque de desarrollo.
+```
+src/
+├── index.html       # Punto de entrada
+├── css/style.css    # Estilos
+└── js/
+    ├── maze.js      # Datos del laberinto
+    ├── game.js      # Estado y reglas del juego
+    ├── render.js    # Dibujado en canvas
+    └── main.js      # Bucle principal, teclado, pantallas
+```
+
+Los scripts se cargan en orden: `maze.js` → `game.js` → `render.js` → `main.js`.
+
+## Enfoque de desarrollo
+
+Spec-Driven Development. Primero se escribe la especificación, luego se implementa.
