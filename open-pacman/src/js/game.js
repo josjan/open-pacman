@@ -46,6 +46,7 @@ function createGame() {
       kind: g.kind,
       name: g.name,
       active: i === 0,
+      pen: true,
     } ) ),
   };
 }
@@ -57,12 +58,13 @@ function aligned( v ) {
 // Una celda es muro para el actor dado?
 //   pacman: bloqueado por pared (1) y puerta (3)
 //   ghost:  bloqueado solo por pared (1)
-function isWall( grid, x, y, actor ) {
+function isWall( grid, x, y, actor, ghost ) {
   if ( y < 0 || y >= grid.length ) return true;
   if ( x < 0 || x >= grid[ 0 ].length ) return true;
   const v = grid[ y ][ x ];
   if ( v === 1 ) return true;
   if ( v === 3 && actor === 'pacman' ) return true;
+  if ( v === 3 && actor === 'ghost' && ghost && !ghost.pen ) return true;
   return false;
 }
 
