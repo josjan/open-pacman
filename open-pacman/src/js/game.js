@@ -29,6 +29,8 @@ function createGame() {
     lives: 3,
     dotsRemaining: dots,
     grid,
+    ghostsReleased: 0,
+    releaseTimer: 0,
     pacman: {
       x: PACMAN_START.x,
       y: PACMAN_START.y,
@@ -36,12 +38,14 @@ function createGame() {
       nextDir: null,
       speed: PACMAN_SPEED,
     },
-    ghosts: GHOST_STARTS.map( ( g ) => ( {
+    ghosts: GHOST_STARTS.map( ( g, i ) => ( {
       x: g.x,
       y: g.y,
       dir: 'up',
       speed: GHOST_SPEED,
       kind: g.kind,
+      name: g.name,
+      active: i === 0,
     } ) ),
   };
 }
