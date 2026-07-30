@@ -1,6 +1,6 @@
 # SPEC 03 — Power Pellets y modo asustado
 
-> **Estado:** Draft
+> **Estado:** Aprobado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-07-30
 > **Objetivo:** Añadir Power Pellets al laberinto que al ser comidos pongan a los fantasmas en modo asustado, permitiendo a Pac-Man comerlos y enviar sus ojos de regreso al penal.
