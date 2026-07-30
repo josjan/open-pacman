@@ -279,6 +279,24 @@ function update( game ) {
     game.releaseTimer = 0;
   }
 
+  // Timer modo asustado
+  if ( game.frightenedTimer > 0 ) {
+    game.frightenedTimer--;
+    game.ghosts.forEach( ( g ) => {
+      if ( g.active && !g.eaten && !g.pen ) {
+        g.frightened = true;
+        g.speed = GHOST_FRIGHTENED_SPEED;
+      }
+    } );
+  } else {
+    game.ghosts.forEach( ( g ) => {
+      if ( g.frightened ) {
+        g.frightened = false;
+        g.speed = GHOST_SPEED;
+      }
+    } );
+  }
+
   movePacman( game );
   game.ghosts.forEach( ( g ) => { if ( g.active ) moveGhost( game, g ); } );
 
