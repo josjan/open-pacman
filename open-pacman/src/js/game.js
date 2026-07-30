@@ -12,6 +12,12 @@ const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 
 const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
 const GHOST_SPEED = 0.1;    // 1/10 celda/frame
+const GHOST_FRIGHTENED_SPEED = 0.05;
+const EYES_SPEED = 0.2;
+const POWER_PELLET_SCORE = 50;
+const FRIGHTENED_DURATION = 360; // frames (6 s a 60 fps)
+const FLASH_START = 120;         // frames restantes para empezar a parpadear
+const GHOST_EAT_BASE = 200;
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
 // dots sin destruir el original, y reiniciar.
@@ -21,13 +27,15 @@ function createGame() {
   grid[ PACMAN_START.y ][ PACMAN_START.x ] = 0;
 
   let dots = 0;
-  for ( const row of grid ) for ( const v of row ) if ( v === 2 ) dots++;
+  for ( const row of grid ) for ( const v of row ) if ( v === 2 || v === 4 ) dots++;
 
   return {
     state: 'start',
     score: 0,
     lives: 3,
     dotsRemaining: dots,
+    frightenedTimer: 0,
+    ghostEatScore: GHOST_EAT_BASE,
     grid,
     ghostsReleased: 0,
     releaseTimer: 0,
@@ -47,6 +55,8 @@ function createGame() {
       name: g.name,
       active: i === 0,
       pen: true,
+      frightened: false,
+      eaten: false,
     } ) ),
   };
 }
@@ -106,6 +116,19 @@ function movePacman( game ) {
       game.score += 10;
       game.dotsRemaining--;
     }
+    // Comer Power Pellet.
+    if ( grid[ p.y ][ p.x ] === 4 ) {
+      grid[ p.y ][ p.x ] = 0;
+      game.score += POWER_PELLET_SCORE;
+      game.dotsRemaining--;
+      game.frightenedTimer = FRIGHTENED_DURATION;
+      game.ghostEatScore = GHOST_EAT_BASE;
+      game.ghosts.forEach( ( g ) => {
+        if ( g.active && !g.eaten && !g.pen ) {
+          g.dir = OPPOSITE[ g.dir ];
+        }
+      } );
+    }
     // Si no puede seguir, se detiene en la celda.
     if ( !canMove( grid, p.x, p.y, p.dir, 'pacman' ) ) return;
   }
@@ -125,6 +148,13 @@ function decideGhost( game, g ) {
   );
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
+
+  // IA asustada: dirección aleatoria
+  if ( g.frightened ) {
+    const idx = Math.floor( Math.random() * choices.length );
+    g.dir = choices[ idx ];
+    return;
+  }
 
   const px = Math.round( p.x );
   const py = Math.round( p.y );
@@ -212,6 +242,35 @@ function moveGhost( game, g ) {
   const grid = game.grid;
   const width = grid[ 0 ].length;
 
+  // Ojos comidos: volar al penal ignorando paredes
+  if ( g.eaten ) {
+    const target = { x: 13, y: 11 };
+    const dx = target.x - g.x;
+    const dy = target.y - g.y;
+    if ( Math.abs( dx ) > 0.01 ) {
+      g.dir = dx > 0 ? 'right' : 'left';
+    } else if ( Math.abs( dy ) > 0.01 ) {
+      g.dir = dy > 0 ? 'down' : 'up';
+    }
+    // Si ya llegó al penal, resetear
+    if ( g.y < 12 && aligned( g.x ) && aligned( g.y ) ) {
+      g.eaten = false;
+      g.frightened = false;
+      g.pen = true;
+      const idx = game.ghosts.indexOf( g );
+      g.x = GHOST_STARTS[ idx ].x;
+      g.y = GHOST_STARTS[ idx ].y;
+      g.dir = 'up';
+      g.speed = GHOST_SPEED;
+      return;
+    }
+    const d = DIRS[ g.dir ];
+    g.x += d.x * EYES_SPEED;
+    g.y += d.y * EYES_SPEED;
+    wrapTunnel( g, width );
+    return;
+  }
+
   if ( g.pen ) {
     exitPen( game, g );
   }
@@ -235,11 +294,15 @@ function resetPositions( game ) {
   p.y = PACMAN_START.y;
   p.dir = 'left';
   p.nextDir = null;
+  game.frightenedTimer = 0;
   game.ghosts.forEach( ( g, i ) => {
     g.x = GHOST_STARTS[ i ].x;
     g.y = GHOST_STARTS[ i ].y;
     g.dir = 'up';
     g.pen = true;
+    g.frightened = false;
+    g.eaten = false;
+    g.speed = GHOST_SPEED;
   } );
 }
 
@@ -256,18 +319,43 @@ function update( game ) {
     game.releaseTimer = 0;
   }
 
+  // Timer modo asustado
+  if ( game.frightenedTimer > 0 ) {
+    game.frightenedTimer--;
+    game.ghosts.forEach( ( g ) => {
+      if ( g.active && !g.eaten && !g.pen ) {
+        g.frightened = true;
+        g.speed = GHOST_FRIGHTENED_SPEED;
+      }
+    } );
+  } else {
+    game.ghosts.forEach( ( g ) => {
+      if ( g.frightened ) {
+        g.frightened = false;
+        g.speed = GHOST_SPEED;
+      }
+    } );
+  }
+
   movePacman( game );
   game.ghosts.forEach( ( g ) => { if ( g.active ) moveGhost( game, g ); } );
 
   for ( const g of game.ghosts ) {
+    if ( !g.active || g.eaten ) continue;
     if ( collides( game.pacman, g ) ) {
-      game.lives--;
-      if ( game.lives <= 0 ) {
-        game.state = 'lost';
-        return;
+      if ( g.frightened ) {
+        g.eaten = true;
+        game.score += game.ghostEatScore;
+        game.ghostEatScore *= 2;
+      } else {
+        game.lives--;
+        if ( game.lives <= 0 ) {
+          game.state = 'lost';
+          return;
+        }
+        resetPositions( game );
+        break;
       }
-      resetPositions( game );
-      break;
     }
   }
 
