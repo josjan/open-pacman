@@ -46,6 +46,7 @@ function createGame() {
       kind: g.kind,
       name: g.name,
       active: i === 0,
+      pen: true,
     } ) ),
   };
 }
@@ -57,24 +58,25 @@ function aligned( v ) {
 // Una celda es muro para el actor dado?
 //   pacman: bloqueado por pared (1) y puerta (3)
 //   ghost:  bloqueado solo por pared (1)
-function isWall( grid, x, y, actor ) {
+function isWall( grid, x, y, actor, ghost ) {
   if ( y < 0 || y >= grid.length ) return true;
   if ( x < 0 || x >= grid[ 0 ].length ) return true;
   const v = grid[ y ][ x ];
   if ( v === 1 ) return true;
   if ( v === 3 && actor === 'pacman' ) return true;
+  if ( v === 3 && actor === 'ghost' && ghost && !ghost.pen ) return true;
   return false;
 }
 
 // Puede el actor avanzar desde (x,y) en la direccion dir?
-function canMove( grid, x, y, dir, actor ) {
+function canMove( grid, x, y, dir, actor, ghost ) {
   const d = DIRS[ dir ];
   if ( !d ) return false;
   const tx = x + d.x;
   const ty = y + d.y;
   // Tunel: salir por un borde en la fila del tunel siempre es valido.
   if ( ty === TUNNEL_ROW && ( tx < 0 || tx >= grid[ 0 ].length ) ) return true;
-  return !isWall( grid, tx, ty, actor );
+  return !isWall( grid, tx, ty, actor, ghost );
 }
 
 function wrapTunnel( a, width ) {
@@ -119,7 +121,7 @@ function decideGhost( game, g ) {
   const p = game.pacman;
 
   const options = Object.keys( DIRS ).filter(
-    ( dir ) => dir !== OPPOSITE[ g.dir ] && canMove( grid, g.x, g.y, dir, 'ghost' )
+    ( dir ) => dir !== OPPOSITE[ g.dir ] && canMove( grid, g.x, g.y, dir, 'ghost', g )
   );
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
@@ -170,15 +172,55 @@ function decideGhost( game, g ) {
   g.dir = best;
 }
 
-function moveGhost( game, g ) {
-  const grid = game.grid;
-  const width = grid[ 0 ].length;
+function exitPen( game, g ) {
+  if ( g.y < 12 ) {
+    g.pen = false;
+    return;
+  }
 
   if ( aligned( g.x ) && aligned( g.y ) ) {
     g.x = Math.round( g.x );
     g.y = Math.round( g.y );
-    decideGhost( game, g );
-    if ( !canMove( grid, g.x, g.y, g.dir, 'ghost' ) ) return;
+
+    const doorCols = [ 13, 14 ];
+
+    if ( doorCols.includes( Math.round( g.x ) ) ) {
+      if ( canMove( game.grid, g.x, g.y, 'up', 'ghost', g ) ) {
+        g.dir = 'up';
+        return;
+      }
+    }
+
+    const targetCol = Math.round( g.x ) <= 13 ? 13 : 14;
+    if ( Math.round( g.x ) < targetCol && canMove( game.grid, g.x, g.y, 'right', 'ghost', g ) ) {
+      g.dir = 'right';
+      return;
+    }
+    if ( Math.round( g.x ) > targetCol && canMove( game.grid, g.x, g.y, 'left', 'ghost', g ) ) {
+      g.dir = 'left';
+      return;
+    }
+
+    if ( canMove( game.grid, g.x, g.y, 'up', 'ghost', g ) ) {
+      g.dir = 'up';
+      return;
+    }
+  }
+}
+
+function moveGhost( game, g ) {
+  const grid = game.grid;
+  const width = grid[ 0 ].length;
+
+  if ( g.pen ) {
+    exitPen( game, g );
+  }
+
+  if ( aligned( g.x ) && aligned( g.y ) ) {
+    g.x = Math.round( g.x );
+    g.y = Math.round( g.y );
+    if ( !g.pen ) decideGhost( game, g );
+    if ( !canMove( grid, g.x, g.y, g.dir, 'ghost', g ) ) return;
   }
 
   const d = DIRS[ g.dir ];
@@ -197,6 +239,7 @@ function resetPositions( game ) {
     g.x = GHOST_STARTS[ i ].x;
     g.y = GHOST_STARTS[ i ].y;
     g.dir = 'up';
+    g.pen = true;
   } );
 }
 

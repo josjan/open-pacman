@@ -55,7 +55,7 @@ const GHOST_STARTS = [
   { x: 13, y: 14, kind: 'hunter',  name: 'Blinky', color: '#ff0000' },
   { x: 14, y: 14, kind: 'ambusher', name: 'Pinky',  color: '#ffb8ff' },
   { x: 12, y: 14, kind: 'vector',   name: 'Inky',   color: '#00ffff' },
-  { x: 13, y: 15, kind: 'shy',      name: 'Clyde',  color: '#ffb852' },
+  { x: 13, y: 14, kind: 'shy',      name: 'Clyde',  color: '#ffb852' },
 ];
 
 window.MAZE = MAZE;
